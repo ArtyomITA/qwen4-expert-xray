@@ -1,12 +1,18 @@
 <p align="center">
-  <img src="assets/task-distance.svg" alt="Qwen4-35B-A3B routing per layer: coding, chat and math use different experts, well above the noise floor" width="100%">
+  <img src="assets/hero.svg" alt="An X-ray of Qwen4-35B-A3B: 88 experts per layer to write code, 1114 code specialists, thinking and writing code use the same experts, 27.8 tok/s on an 8 GB card" width="100%">
 </p>
 
-# Which experts does Qwen4-35B-A3B use when it writes code?
+# An X-ray of Qwen4-35B-A3B: the experts that write your code
 
 By **Adrian Ciprian Iancu** · [GitHub](https://github.com/ArtyomITA) · [Hugging Face](https://huggingface.co/adriandj3) · [LinkedIn](https://www.linkedin.com/in/adrian-ciprian-iancu-a2a477391)
 
 Qwen4-35B-A3B picks 8 of its 256 experts in each of its 40 layers for every token. On a card with 8 GB only a part of the 12 GB of experts fits, so the question that decides the speed is simple: which experts should sit in VRAM? I could not find a per-task answer for this model anywhere, so I recorded the router on my GTX 1080 while the model writes code, chats and does math, layer by layer, and checked every difference against the noise of the measurement itself.
+
+What came out: the model does not have one set of "hot" experts, it has one per task. Code is the hungriest task of all, every layer keeps a few dozen experts mostly for code, and the experts that think about code are the same ones that write it. Using this map on a 2016 card with 8 GB, the model now writes code at **27.8 tok/s**.
+
+<p align="center">
+  <img src="assets/task-distance.svg" alt="Qwen4-35B-A3B routing per layer: coding, chat and math use different experts, well above the noise floor" width="100%">
+</p>
 
 **Contents:** [Results](#results) · [Coding vs chat vs math](#coding-chat-and-math-use-different-experts) · [Thinking vs writing code](#thinking-about-code-and-writing-it-use-the-same-experts) · [How many experts a layer needs](#how-many-experts-a-layer-needs) · [Code specialists](#every-layer-has-code-specialists) · [What it means for an 8 GB card](#what-it-means-for-an-8-gb-card) · [Method](#method) · [Reproduce](#reproduce) · [Files](#files)
 
@@ -22,7 +28,7 @@ Qwen4-35B-A3B picks 8 of its 256 experts in each of its 40 layers for every toke
 
 ## Coding, chat and math use different experts
 
-The chart at the top is the distance between the routing of two tasks in each layer (0 = the same experts in the same proportions, 1 = nothing in common). The grey dashed line is the distance between two different sets of prompts of the same task: everything above it is a real difference between tasks, not sampling noise. All three pairs stay well above it in every one of the 40 layers. The largest distance is at layer 19: 0.92 between chat and math.
+The chart above is the distance between the routing of two tasks in each layer (0 = the same experts in the same proportions, 1 = nothing in common). The grey dashed line is the distance between two different sets of prompts of the same task: everything above it is a real difference between tasks, not sampling noise. All three pairs stay well above it in every one of the 40 layers. The largest distance is at layer 19: 0.92 between chat and math.
 
 ## Thinking about code and writing it use the same experts
 
@@ -86,7 +92,7 @@ Three practical points:
 |---|---:|---:|---:|---:|---:|---:|
 | tok/s | 8.7 | 10.1 | 11.5 | 12.8 | **16.4** | **17.5** |
 
-Speed doubles between 3 and 5.3 GB, and the step from 4.5 to 5 GB is the largest: that is where the cache starts to hold most of the experts a coding session keeps coming back to.
+Speed doubles between 3 and 5.3 GB, and the step from 4.5 to 5 GB is the largest: that is where the cache starts to hold most of the experts a coding session keeps coming back to. Reading the experts that still miss from RAM instead of the SSD took the same card to 27.8 tok/s ([recipe](https://github.com/ArtyomITA/nvidia-gtx1080-sm61-ai-full-guide/blob/main/qwen4-35b-a3b/README.md)).
 
 The per-layer profiles in [data/](data) can seed a static hot set if your runtime takes one.
 
@@ -131,14 +137,14 @@ MOE_TUNE=/path/to/llama.cpp/scripts/moe-cache-tune.py python tools/expert_map.py
 | `data/traces/` | the eight raw router traces (`MCT1` format of llama.cpp) |
 | `tools/` | trace runner, analysis, GGUF layer map |
 
-The speed recipe built on this map, 17.9 tok/s for coding on the same card with every flag measured, is in my GTX 1080 guide: [Qwen4-35B-A3B at 17.9 tok/s for coding](https://github.com/ArtyomITA/nvidia-gtx1080-sm61-ai-full-guide/blob/main/qwen4-35b-a3b/README.md).
+The speed recipe built on this map, 27.8 tok/s for coding on the same card with every flag measured, is in my GTX 1080 guide: [Qwen4-35B-A3B at 27.8 tok/s for coding](https://github.com/ArtyomITA/nvidia-gtx1080-sm61-ai-full-guide/blob/main/qwen4-35b-a3b/README.md).
 
 ```bibtex
-@misc{iancu2026qwen4expertmap,
+@misc{iancu2026qwen4expertxray,
   author       = {Iancu, Adrian Ciprian},
-  title        = {Which experts does Qwen4-35B-A3B use when it writes code?},
+  title        = {An X-ray of Qwen4-35B-A3B: the experts that write your code},
   year         = {2026},
-  howpublished = {\url{https://github.com/ArtyomITA/qwen4-35b-a3b-expert-map}}
+  howpublished = {\url{https://github.com/ArtyomITA/qwen4-expert-xray}}
 }
 ```
 
