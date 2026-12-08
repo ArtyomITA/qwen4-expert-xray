@@ -1,0 +1,1 @@
+Lanciamo 3 dadi equi. Qual e' la probabilita' che la somma sia 10? E che almeno due dadi mostrino lo stesso numero? Mostra il ragionamento.

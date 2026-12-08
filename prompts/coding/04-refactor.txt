@@ -1,0 +1,10 @@
+Refactor this Python class so it is testable: inject the database and the clock, split the 3 responsibilities, keep the public behaviour identical, and show the new tests.
+
+class ReportService:
+    def run(self):
+        import sqlite3, datetime, smtplib
+        db = sqlite3.connect("/var/data/app.db")
+        rows = db.execute("select user, total from orders where day = ?", (datetime.date.today().isoformat(),)).fetchall()
+        html = "<table>" + "".join(f"<tr><td>{u}</td><td>{t:.2f}</td></tr>" for u, t in rows) + "</table>"
+        s = smtplib.SMTP("localhost"); s.sendmail("bot@x.it", ["boss@x.it"], html); s.quit()
+        db.execute("insert into log values (?, ?)", (datetime.datetime.now().isoformat(), len(rows))); db.commit()

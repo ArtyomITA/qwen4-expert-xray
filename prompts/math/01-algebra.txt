@@ -1,0 +1,1 @@
+Find all real solutions of x^4 - 5x^2 + 4 = 0 and of sqrt(x+5) + sqrt(x) = 5. Show every step.

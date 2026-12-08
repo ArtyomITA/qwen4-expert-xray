@@ -1,0 +1,1 @@
+Write a CUDA kernel for sm_61 (no tensor cores) that computes y = W x where W is int8 row-major [M, K] with one float scale per row and x is int8 [K] with one float scale, using __dp4a, one warp per row, and a warp shuffle reduction. Then the C++ host code to launch it and check it against a CPU reference.

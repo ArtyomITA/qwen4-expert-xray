@@ -1,0 +1,1 @@
+You are a coding agent working in a git repository. Tools available: read_file(path), write_file(path, content), run(cmd), search(regex). The user says: "the CI fails on test_parse_dates in tests/test_io.py after the pandas upgrade, fix it". Plan your steps, then emit your first three tool calls as JSON objects, one per line, and explain what you expect from each.

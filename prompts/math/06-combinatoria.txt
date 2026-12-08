@@ -1,0 +1,1 @@
+In quanti modi si possono disporre le lettere della parola MISSISSIPPI in modo che le quattro S non siano mai tutte consecutive? Spiega il conteggio.

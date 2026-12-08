@@ -1,0 +1,1 @@
+Compute the limit of (1 + 1/n)^(n^2) * e^(-n) as n goes to infinity, and evaluate the integral of x^2 * e^(-x) from 0 to infinity. Justify each step.

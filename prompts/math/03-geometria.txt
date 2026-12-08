@@ -1,0 +1,1 @@
+A circle is inscribed in a right triangle with legs 9 and 12. Find the radius of the circle and the distance from the circle's center to the right-angle vertex. Prove each step.

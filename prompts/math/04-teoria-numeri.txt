@@ -1,0 +1,1 @@
+Dimostra che per ogni intero n, n^5 - n e' divisibile per 30. Poi trova il piu' piccolo intero positivo n tale che n^2 + n + 41 non sia primo.

@@ -1,0 +1,1 @@
+Write a Python module that parses a CSV of bank transactions (date, description, amount, currency), converts every amount to EUR using a dict of exchange rates, groups spending by month and category (category is guessed from keywords in the description), and prints a summary table. Include type hints, error handling for malformed rows, and pytest tests.

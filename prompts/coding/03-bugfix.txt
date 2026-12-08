@@ -1,0 +1,20 @@
+This Go function sometimes deadlocks and sometimes loses results under load. Find every bug, explain each one, and give the corrected code.
+
+func fetchAll(urls []string) map[string]int {
+    results := make(map[string]int)
+    var wg sync.WaitGroup
+    ch := make(chan struct{ u string; n int })
+    for _, u := range urls {
+        wg.Add(1)
+        go func() {
+            resp, err := http.Get(u)
+            if err != nil { return }
+            body, _ := io.ReadAll(resp.Body)
+            ch <- struct{ u string; n int }{u, len(body)}
+            wg.Done()
+        }()
+    }
+    wg.Wait()
+    for r := range ch { results[r.u] = r.n }
+    return results
+}

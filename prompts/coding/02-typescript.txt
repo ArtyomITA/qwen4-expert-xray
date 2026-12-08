@@ -1,0 +1,1 @@
+Implementa in TypeScript un hook React `useDebouncedSearch(query, fetcher, delayMs)` che annulla le richieste vecchie con AbortController, gestisce loading ed errori, e mette in cache i risultati per query. Poi scrivi un componente che lo usa con una lista virtualizzata e i test con Vitest e Testing Library.
