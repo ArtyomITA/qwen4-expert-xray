@@ -131,7 +131,7 @@ MOE_TUNE=/path/to/llama.cpp/scripts/moe-cache-tune.py python tools/expert_map.py
 | `data/traces/` | the eight raw router traces (`MCT1` format of llama.cpp) |
 | `tools/` | trace runner, analysis, GGUF layer map |
 
-The speed work on the same card, with every flag measured, goes into my [GTX 1080 (sm_61) AI Full Guide](https://github.com/ArtyomITA/nvidia-gtx1080-sm61-ai-full-guide).
+The speed recipe built on this map, 17.9 tok/s for coding on the same card with every flag measured, is in my GTX 1080 guide: [Qwen4-35B-A3B at 17.9 tok/s for coding](https://github.com/ArtyomITA/nvidia-gtx1080-sm61-ai-full-guide/blob/main/qwen4-35b-a3b/README.md).
 
 ```bibtex
 @misc{iancu2026qwen4expertmap,
