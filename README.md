@@ -24,6 +24,7 @@ What came out: the model does not have one set of "hot" experts, it has one per 
 | **Thinking about code = writing code** | 0.30 between the two modes, the same as the noise: one coding profile serves both |
 | **Code needs the most experts** | to cover 80% of the router's picks: **88** experts per layer when writing code, 76 when reasoning about code, 65 in chat, 56 in math (of 256) |
 | **Every layer has code specialists** | **1114** experts, about 28 per layer, used 3x more by coding than by chat and math and still 2x more on prompts they were not picked from (85% confirmed) |
+| **The map holds for the smaller IQ2_S file** | coding on IQ3_XXS against coding on IQ2_S: distance 0.215, below the noise floor of 0.29 to 0.31; a hot set built on one file catches 89 to 90% of the coding picks on the other |
 | **A cache tuned on the wrong task loses a third of its hits or more** | the 5 GB of experts that fit on an 8 GB card, chosen on coding, catch 83% of the picks on new coding prompts and 48 to 55% on chat and math |
 
 ## Coding, chat and math use different experts
@@ -95,6 +96,18 @@ Three practical points:
 Speed doubles between 3 and 5.3 GB, and the step from 4.5 to 5 GB is the largest: that is where the cache starts to hold most of the experts a coding session keeps coming back to. Reading the experts that still miss from RAM instead of the SSD took the same card to 27.8 tok/s ([recipe](https://github.com/ArtyomITA/nvidia-gtx1080-sm61-ai-full-guide/blob/main/qwen4-35b-a3b/README.md)).
 
 The per-layer profiles in [data/](data) can seed a static hot set if your runtime takes one.
+
+## The smaller file routes the same way
+
+I repeated the coding traces with ISTA's smaller IQ2_S file (13.39 GB instead of 15.54) to see whether the map belongs to one quantization. It does not. Distance averaged over the 40 layers (0 = the same experts, 1 = nothing in common):
+
+| | Distance |
+|---|---:|
+| two halves of the coding prompts, IQ3_XXS | 0.287 |
+| two halves of the coding prompts, IQ2_S | 0.306 |
+| coding on IQ3_XXS against coding on IQ2_S | **0.215** |
+
+The two files differ less from each other than two sets of prompts differ on one file. A hot set of 5.3 GB built on IQ3_XXS catches 89.7% of the coding picks on IQ2_S (88.9% on IQ3_XXS itself), and one built on IQ2_S catches 89.1% on IQ3_XXS, so the profiles in [data/](data) built on IQ3_XXS work for the smaller file too. On the GTX 1080 IQ2_S runs at 33 tok/s, and holds 150k tokens of context ([recipe and long context](https://github.com/ArtyomITA/nvidia-gtx1080-sm61-ai-full-guide/blob/main/qwen4-35b-a3b/README.md#the-smaller-file-iq2_s-and-long-context)).
 
 ## Method
 
