@@ -82,7 +82,7 @@ On my GTX 1080 the dense part of the model (attention, Gated DeltaNet, shared ex
 
 With less room (2.9 GB, a 6 GB card or a long context) the gap grows: a coding hot set catches 66% on coding and 27 to 34% on chat and math.
 
-Three practical points:
+Practical points:
 
 1. **Warm the cache on your own work.** llama.cpp's MoE cache (`--moe-cache-mib`) and Strata both fill the VRAM at run time from what the model actually routes, so they follow the task by themselves. A fixed list of hot experts made from someone else's workload, or from generic text, loses a large part of the hits.
 2. **Code needs a bigger cache.** For the same hit rate a coding session needs room for 88 experts per layer where chat needs 65, and math 56.
@@ -94,6 +94,15 @@ Three practical points:
 | tok/s | 8.7 | 10.1 | 11.5 | 12.8 | **16.4** | **17.5** |
 
 Speed doubles between 3 and 5.3 GB, and the step from 4.5 to 5 GB is the largest: that is where the cache starts to hold most of the experts a coding session keeps coming back to. Reading the experts that still miss from RAM instead of the SSD took the same card to 27.8 tok/s ([recipe](https://github.com/ArtyomITA/nvidia-gtx1080-sm61-ai-full-guide/blob/main/qwen4-35b-a3b/README.md)).
+
+5. **CUDA graphs pay off once the hot experts are in VRAM.** With every expert computed on the GPU, the hot ones in the 5.2 GB cache and the misses uploaded from pinned RAM, the [one line that enables CUDA graphs on sm_61](https://github.com/ggml-org/llama.cpp/pull/27721) gives a clear gain on both files I run. Same build, graphs off with `GGML_CUDA_DISABLE_GRAPHS=1`, runs alternated on and off, 256 tokens of coding:
+
+| File | Graphs on (tok/s) | Graphs off (tok/s) | Gain |
+|---|---|---|---:|
+| IQ3_XXS | 24.0, 26.9, 27.0 | 22.1, 22.7, 21.3 | **+21%** (median 26.9 against 22.1) |
+| IQ2_S | 31.3, 31.6 | 26.9, 27.0 | **+17%** |
+
+The size of the gain changes with the file and the layout, but it is there on both quantizations. It needs the experts the model picks to be on the GPU: while the misses were read from the SSD the gain was zero, and with most experts computed on the CPU (`--n-cpu-moe`) the graph covers only a small part of each token. After an 8.5k token prompt attention takes over and the gain goes back to zero.
 
 The per-layer profiles in [data/](data) can seed a static hot set if your runtime takes one.
 
